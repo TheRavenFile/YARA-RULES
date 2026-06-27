@@ -1,0 +1,20 @@
+rule Akira_Ransomware_File_Creator
+{
+    meta:
+        description = "Detects Akira ransomware file creation loop"
+        author = "THE RAVEN FILE"
+        reference = "Akira Ransomware"
+        date = "2026-06-20"
+    
+    strings:
+        $loop = "1..100 | ForEach-Object" ascii nocase
+        $bytearray = "new-object byte[]" ascii nocase
+        $random = "NextBytes" ascii nocase
+        $write = "WriteAllBytes" ascii nocase
+        $akira_ext = ".akira" ascii nocase
+        
+    condition:
+        3 of them
+}
+
+EXPLANATION: This creates 100 large files (~1MB each) with the .akira extension on the C: drive. Akira ransomware uses the .akira or extension for encrypted files.
