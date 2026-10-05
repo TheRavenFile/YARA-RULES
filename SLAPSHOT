@@ -1,0 +1,38 @@
+rule NetScaler_SLAPSHOT_Analog_Installer
+{
+    meta:
+        description = "SLAPSHOT-analog post-exploitation installer used in NetScaler campaign"
+        author = "THE RAVEN FILE"
+        date = "2026-10-05"
+        severity = "critical"
+        malware_family = "SLAPSHOT"
+
+    strings:
+        $token  = "072874c28950cf7befd319d17e9709e7" ascii wide
+        $path1  = "/nsconfig/.slap" ascii wide
+        $path2  = "/tmp/.uxdlock" ascii wide
+        $path3  = "/tmp/.uxdport" ascii wide
+        $path4  = "/var/tmp/.ux" ascii wide
+        $path5  = "/var/netscaler/logon/LogonPoint/custom" ascii wide
+        $web1   = ".slap.receiver" ascii wide
+        $web2   = ".ctxs.receiver" ascii wide
+        $web3   = "receiver.deb" ascii wide
+        $comment = "SLAPSHOT-analog" ascii wide
+        $cve    = "CVE-2026-88771" ascii wide
+        $c2     = "213.209.159.55" ascii wide
+        $perl1  = "IO::Socket::INET" ascii
+        $perl2  = "encode_base64" ascii
+        $py1    = "class Session:" ascii
+        $py2    = "class Manager:" ascii
+        $py3    = /MAX_SESSIONS\s*=\s*64/ ascii
+        $py4    = "recv_avail" ascii
+
+    condition:
+        filesize < 1MB and (
+            ($token and 3 of ($path*)) or
+            ($token and 2 of ($web*)) or
+            ($comment and $c2) or
+            ($perl1 and $perl2 and 2 of ($path*)) or
+            (3 of ($py*) and ($comment or $cve))
+        )
+}
